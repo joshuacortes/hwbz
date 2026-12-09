@@ -1,0 +1,425 @@
+/* ============================================================
+   HWBZ Staffing — site.css
+   Design system for the shared header (.site-header) and
+   footer (.site-footer) only. It does NOT restyle page bodies,
+   job listings, or forms.
+
+   Why the selectors are written this way:
+   many pages carry old inline <style> blocks and
+   assets/css/styles.css with plain `header`, `footer`, `nav`
+   element rules (e.g. `header { position: fixed }`,
+   `@media (max-width: 768px) { nav { display: none } }`).
+   Every rule below targets the .site-header / .site-footer
+   classes, whose specificity beats those element selectors,
+   so the new chrome wins without editing the old CSS.
+   ============================================================ */
+
+:root {
+  --site-blue: #0a5d8f;
+  --site-blue-dark: #084a73;
+  --site-cta: #0077ff;
+  --site-cta-hover: #005fcc;
+  --site-ink: #0f2a3d;
+  --site-muted: #5b6b7a;
+  --site-border: #e3eaf0;
+  --site-navy: #0a2e44;
+  --site-nav-bg: #eef5fa;
+}
+
+/* ---------------- Header ---------------- */
+
+header.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--site-ink);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--site-border);
+  box-shadow: none;
+}
+
+header.site-header.scrolled {
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 24px rgba(10, 45, 68, 0.12);
+}
+
+.site-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-logo {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--site-blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-logo span {
+  font-weight: 600;
+  color: var(--site-ink);
+}
+
+.site-logo:hover,
+.site-logo:focus-visible {
+  color: var(--site-blue-dark);
+}
+
+.site-header .site-nav {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  flex-direction: row;
+  width: auto;
+}
+
+.site-header .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--site-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.site-header .site-nav a:hover {
+  background: var(--site-nav-bg);
+  color: var(--site-blue);
+}
+
+.site-header .site-nav a.active {
+  background: #e3f0f9;
+  color: var(--site-blue);
+}
+
+/* Sign In / Post a Job inside the nav: mobile only */
+.site-header .site-nav a.site-nav-action {
+  display: none;
+}
+
+.site-header-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.site-signin {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  border: 1px solid #cbd9e4;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--site-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.site-signin:hover {
+  border-color: var(--site-blue);
+  background: var(--site-nav-bg);
+  color: var(--site-blue);
+}
+
+.site-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--site-cta);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 119, 255, 0.35);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-cta:hover {
+  background: var(--site-cta-hover);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 95, 204, 0.4);
+}
+
+/* Hamburger — hidden on desktop */
+.site-menu-btn {
+  display: none;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--site-border);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.site-menu-btn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--site-ink);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.site-menu-btn.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.site-menu-btn.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.site-menu-btn.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.site-logo:focus-visible,
+.site-header .site-nav a:focus-visible,
+.site-signin:focus-visible,
+.site-cta:focus-visible,
+.site-menu-btn:focus-visible,
+.site-footer a:focus-visible {
+  outline: 3px solid rgba(0, 119, 255, 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------------- Footer ---------------- */
+
+footer.site-footer {
+  width: 100%;
+  margin: 0;
+  padding: 48px 0 0;
+  text-align: left;
+  color: #dbe9f2;
+  background: var(--site-navy);
+}
+
+.site-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 36px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.site-footer-logo {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-decoration: none;
+}
+
+.site-footer-logo span {
+  font-weight: 600;
+  color: #9fc6e2;
+}
+
+.site-footer-about p {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #bcd6e6;
+}
+
+.site-footer-about address {
+  font-style: normal;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #bcd6e6;
+}
+
+.site-footer h3 {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.site-footer-col a {
+  display: block;
+  padding: 5px 0;
+  color: #bcd6e6;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.site-footer-col a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.site-footer-about address a {
+  display: inline;
+  padding: 0;
+}
+
+.site-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.site-footer-bottom-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: #9db8ca;
+}
+
+.site-footer-legal {
+  display: flex;
+  gap: 20px;
+}
+
+.site-footer-legal a {
+  color: #bcd6e6;
+  text-decoration: none;
+}
+
+.site-footer-legal a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 900px) {
+  .site-header-inner {
+    height: 60px;
+    gap: 12px;
+  }
+
+  .site-header-actions {
+    display: none;
+  }
+
+  .site-menu-btn {
+    display: inline-flex;
+  }
+
+  /* Slide-down panel. Specificity beats the old
+     `@media (max-width: 768px) { nav { display: none } }`
+     rule in styles.css / inline page styles. */
+  .site-header .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 8px 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--site-border);
+    box-shadow: 0 18px 30px rgba(10, 45, 68, 0.16);
+  }
+
+  .site-header.nav-open .site-nav {
+    display: flex;
+  }
+
+  .site-header .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px;
+    font-size: 1.05rem;
+    white-space: normal;
+  }
+
+  .site-header .site-nav a.site-nav-action {
+    display: flex;
+  }
+
+  .site-header .site-nav a.site-nav-cta {
+    justify-content: center;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--site-cta);
+    color: #fff;
+  }
+
+  .site-header .site-nav a.site-nav-cta:hover {
+    background: var(--site-cta-hover);
+    color: #fff;
+  }
+
+  .site-footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header-inner {
+    height: 56px;
+    padding: 0 14px;
+  }
+
+  .site-logo {
+    font-size: 1.2rem;
+  }
+
+  footer.site-footer {
+    padding-top: 36px;
+  }
+
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-bottom: 28px;
+  }
+
+  .site-footer-bottom-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
