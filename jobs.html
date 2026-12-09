@@ -319,15 +319,10 @@
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
       <a href="/jobs" data-nav="/jobs">Find Jobs</a>
       <a href="/career-salaries" data-nav="/career-salaries">Salaries</a>
-      <a href="/candidates" data-nav="/candidates">Candidates</a>
       <a href="/apply" data-nav="/apply">Post Your Resume</a>
-      <a href="/hire" data-nav="/hire">Employers</a>
-      <a href="/contact" data-nav="/contact">Contact</a>
-      <a href="/login" class="site-nav-action">Sign In</a>
       <a href="/hire" class="site-nav-action site-nav-cta">Post a Job</a>
     </nav>
     <div class="site-header-actions">
-      <a class="site-signin" href="/login">Sign In</a>
       <a class="site-cta" href="/hire">Post a Job</a>
     </div>
     <button class="site-menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -383,10 +378,80 @@
   gap: 12px;
   align-items: center;
   margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filters select {
+  padding: 12px;
+  font-size: 14px;
+  border-radius: 15px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: #fff;
+  max-width: 100%;
 }
 
 #search {
   flex: 1;
+  min-width: 220px;
+}
+
+#resultsCount {
+  text-align: left;
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 12px;
+}
+
+#pagination {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.page-btn {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #e8f1ff;
+}
+
+.page-btn.active {
+  background: #0077ff;
+  color: #fff;
+  border-color: #0077ff;
+  font-weight: bold;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.page-ellipsis {
+  align-self: center;
+  color: #888;
+}
+
+.btn-clear {
+  padding: 10px 16px;
+  border-radius: 15px;
+  border: 1px solid #ccc;
+  background: #f1f1f1;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-clear:hover {
+  background: #e8e8e8;
 }
 
     
@@ -400,19 +465,36 @@
     <h2>Welcome back</h2>
 
    <div class="filters">
-  <select id="dateFilter">
+  <select id="roleFilter" aria-label="Filter by role">
+    <option value="">All roles</option>
+  </select>
+  <select id="countyFilter" aria-label="Filter by county">
+    <option value="">All counties</option>
+  </select>
+  <select id="typeFilter" aria-label="Filter by job type">
+    <option value="">All job types</option>
+  </select>
+  <select id="dateFilter" aria-label="Filter by date posted">
     <option value="">Date Posted</option>
     <option value="1">Last 24 hours</option>
     <option value="3">Last 3 days</option>
     <option value="7">Last 7 days</option>
     <option value="14">Last 14 days</option>
   </select>
+  <select id="sortSelect" aria-label="Sort jobs">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="title">Title A–Z</option>
+  </select>
+  <button type="button" class="btn-clear" id="clearFilters">Clear all filters</button>
 </div>
-    
+
 <input type="text" id="search" placeholder="Search job title, city, keywords or company.." />
 
+<p id="resultsCount" aria-live="polite"></p>
 <div id="results"></div>
-<p style="font-size:13px; color:#555;">Listings updated daily. Some jobs are shown via <a href="https://www.adzuna.com">Adzuna</a> — click Apply Now to apply on the employer's site.</p>
+<div id="pagination" aria-label="Job pages"></div>
+<p style="font-size:13px; color:#555;">Listings updated every other day. Click Apply Now to apply on the employer's site. Share a filtered view by copying the page link — your search and filters are in the address bar.</p>
 
 <script src="js/app.js"></script>
     <br>
@@ -449,19 +531,13 @@
       <a href="/career/browse-jobs-in-california">Jobs in California</a>
     </div>
     <div class="site-footer-col">
-      <h3>Employers</h3>
-      <a href="/hire">Post a Job</a>
-      <a href="/login">Employers Sign In</a>
-      <a href="/add-job">Add a Job</a>
-    </div>
-    <div class="site-footer-col">
       <h3>Popular Roles</h3>
-      <a href="/career/caregiver-los-angeles.html">Caregiver Jobs</a>
-      <a href="/career/cna-los-angeles.html">CNA Jobs</a>
-      <a href="/career/lvn-los-angeles.html">LVN Jobs</a>
-      <a href="/jobs">Patient Transporter Jobs</a>
-      <a href="/jobs">Medical Receptionist Jobs</a>
-      <a href="/jobs">Resident Assistant Jobs</a>
+      <a href="/jobs?role=caregiver">Caregiver Jobs</a>
+      <a href="/jobs?role=cna">CNA Jobs</a>
+      <a href="/jobs?role=lvn">LVN Jobs</a>
+      <a href="/jobs?role=patient-transporter">Patient Transporter Jobs</a>
+      <a href="/jobs?role=medical-receptionist">Medical Receptionist Jobs</a>
+      <a href="/jobs?role=resident-assistant">Resident Assistant Jobs</a>
     </div>
   </div>
   <div class="site-footer-bottom">

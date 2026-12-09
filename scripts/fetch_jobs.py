@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
 """
-Daily job import for HWBZ Staffing (hwbzstaffing.com).
+Job import for HWBZ Staffing (hwbzstaffing.com) — every other day.
 
 Fetches fresh listings from the Adzuna API for the seven roles HWBZ
-wants to show, merges them into data/jobs.json (the file jobs.html
-already loads), and leaves the site's hand-posted jobs untouched.
+wants to show, across Los Angeles plus the five surrounding counties
+(Kern, San Bernardino, Orange, Ventura, Riverside — searched via
+their anchor cities below), and writes them into data/jobs.json
+(the file jobs.html already loads). Each listing keeps Adzuna's
+redirect_url as its Apply Now link, so Apply opens the live
+listing on the employer's / job-board site in a new tab.
 
-Run by .github/workflows/daily-jobs.yml every day. It needs two
-GitHub Secrets on the repo:
+Run by .github/workflows/daily-jobs.yml every other day.
+Use --replace on the first run to clear the old board first:
+the 9 listings in jobs.json as of 2026-12-08 are all dated
+2025-12-09/10 (5 CNA, 2 Caregiver, 2 car detailing) and have
+no live apply link (all point to /apply). Without --replace,
+hand-posted jobs are kept and recent Adzuna jobs are kept.
+
+It needs two GitHub Secrets on the repo:
   ADZUNA_APP_ID
   ADZUNA_APP_KEY
 Get them free at https://developer.adzuna.com/signup
@@ -22,8 +32,18 @@ https://developer.adzuna.com/docs/terms_of_service
 
 Usage:
   ADZUNA_APP_ID=... ADZUNA_APP_KEY=... python3 scripts/fetch_jobs.py
+  ADZUNA_APP_ID=... ADZUNA_APP_KEY=... python3 scripts/fetch_jobs.py --replace
+
+Why not scrape Indeed / employer careers pages directly: Indeed's
+terms forbid bot/data-mining access without written permission and
+it blocks automation with Cloudflare/CAPTCHAs; employer careers
+pages each need a different scraper and go stale with no close
+signal. Adzuna aggregates those same employers' live listings
+(Indeed, LinkedIn, ZipRecruiter, direct employer sites) with a
+redirect_url per job, which is the stable way to do this at scale.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -36,10 +56,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JOBS_PATH = os.path.join(ROOT, "data", "jobs.json")
 
 API_BASE = "https://api.adzuna.com/v1/api/jobs/us/search"
-WHERE = "Los Angeles"
+# Anchor city per county — Adzuna's `where` is fuzzy city/region
+# text, so a county seat is the reliable query for each county.
+# (county name, anchor city)
+LOCATIONS = [
+    ("Los Angeles County", "Los Angeles"),
+    ("Kern County", "Bakersfield"),
+    ("San Bernardino County", "San Bernardino"),
+    ("Orange County", "Santa Ana"),
+    ("Ventura County", "Ventura"),
+    ("Riverside County", "Riverside"),
+]
+WHERE = "Los Angeles"  # fallback display location if a result has none
 MAX_DAYS_OLD = 7          # only fetch jobs posted in the last 7 days
 RESULTS_PER_PAGE = 50
-PAGES_PER_QUERY = 2       # up to 100 results per role per day
+PAGES_PER_QUERY = 1       # 1 page x 7 roles x 6 locations = 42 API calls/run
 KEEP_DAYS = 14            # drop Adzuna jobs older than this from jobs.json
 MAX_JOBS = 400            # cap on total listings kept in jobs.json
 
@@ -55,13 +86,13 @@ QUERIES = [
 ]
 
 
-def fetch_page(app_id, app_key, what, page):
+def fetch_page(app_id, app_key, what, where, page):
     params = {
         "app_id": app_id,
         "app_key": app_key,
         "results_per_page": RESULTS_PER_PAGE,
         "what": what,
-        "where": WHERE,
+        "where": where,
         "max_days_old": MAX_DAYS_OLD,
         "sort_by": "date",
         "content-type": "application/json",
@@ -108,6 +139,12 @@ def normalise(result, display_title):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--replace", action="store_true",
+                        help="Clear all existing jobs.json listings first, "
+                             "then fill the board only with this run's jobs.")
+    args = parser.parse_args()
+
     app_id = os.environ.get("ADZUNA_APP_ID")
     app_key = os.environ.get("ADZUNA_APP_KEY")
     if not app_id or not app_key:
@@ -119,39 +156,45 @@ def main():
     with open(JOBS_PATH, encoding="utf-8") as f:
         existing = json.load(f)
 
-    # Keep hand-posted jobs (no adzuna_id) exactly as they are.
-    manual = [j for j in existing if not j.get("adzuna_id")]
-    # Keep recent Adzuna jobs so a quiet day doesn't wipe the board.
-    cutoff = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
-    kept = [j for j in existing
-            if j.get("adzuna_id") and (j.get("posted") or "") >= cutoff]
+    if args.replace:
+        print(f"--replace: clearing {len(existing)} existing listings first.")
+        manual, kept = [], []
+    else:
+        # Keep hand-posted jobs (no adzuna_id) exactly as they are.
+        manual = [j for j in existing if not j.get("adzuna_id")]
+        # Keep recent Adzuna jobs so a quiet day doesn't wipe the board.
+        cutoff = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
+        kept = [j for j in existing
+                if j.get("adzuna_id") and (j.get("posted") or "") >= cutoff]
 
     seen = {j.get("adzuna_id") for j in kept}
     seen_urls = {j.get("apply_url") for j in kept}
     new_jobs = []
 
-    for what, display_title in QUERIES:
-        fetched = 0
-        for page in range(1, PAGES_PER_QUERY + 1):
-            try:
-                data = fetch_page(app_id, app_key, what, page)
-            except Exception as exc:  # noqa: BLE001 - log and move on
-                print(f"  {what} page {page}: FAILED ({exc})")
-                break
-            results = data.get("results") or []
-            fetched += len(results)
-            for result in results:
-                adzuna_id = str(result.get("id"))
-                url = result.get("redirect_url")
-                if adzuna_id in seen or url in seen_urls:
-                    continue
-                seen.add(adzuna_id)
-                seen_urls.add(url)
-                new_jobs.append(normalise(result, display_title))
-            if len(results) < RESULTS_PER_PAGE:
-                break
-            time.sleep(1)  # stay well under Adzuna's 25/min limit
-        print(f"  {what}: {fetched} fetched, {len(new_jobs)} new so far")
+    for county, where in LOCATIONS:
+        for what, display_title in QUERIES:
+            fetched = 0
+            for page in range(1, PAGES_PER_QUERY + 1):
+                try:
+                    data = fetch_page(app_id, app_key, what, where, page)
+                except Exception as exc:  # noqa: BLE001 - log and move on
+                    print(f"  {county} / {what} page {page}: FAILED ({exc})")
+                    break
+                results = data.get("results") or []
+                fetched += len(results)
+                for result in results:
+                    adzuna_id = str(result.get("id"))
+                    url = result.get("redirect_url")
+                    if adzuna_id in seen or url in seen_urls:
+                        continue
+                    seen.add(adzuna_id)
+                    seen_urls.add(url)
+                    new_jobs.append(normalise(result, display_title))
+                if len(results) < RESULTS_PER_PAGE:
+                    break
+                time.sleep(1)  # stay well under Adzuna's 25/min limit
+            print(f"  {county} / {what}: {fetched} fetched, "
+                  f"{len(new_jobs)} new so far")
 
     merged = manual + kept + new_jobs
     # Newest first, manual jobs stay at the top in their original order.
