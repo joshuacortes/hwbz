@@ -380,10 +380,80 @@
   gap: 12px;
   align-items: center;
   margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filters select {
+  padding: 12px;
+  font-size: 14px;
+  border-radius: 15px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: #fff;
+  max-width: 100%;
 }
 
 #search {
   flex: 1;
+  min-width: 220px;
+}
+
+#resultsCount {
+  text-align: left;
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 12px;
+}
+
+#pagination {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.page-btn {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #e8f1ff;
+}
+
+.page-btn.active {
+  background: #0077ff;
+  color: #fff;
+  border-color: #0077ff;
+  font-weight: bold;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.page-ellipsis {
+  align-self: center;
+  color: #888;
+}
+
+.btn-clear {
+  padding: 10px 16px;
+  border-radius: 15px;
+  border: 1px solid #ccc;
+  background: #f1f1f1;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-clear:hover {
+  background: #e8e8e8;
 }
 
     
@@ -398,18 +468,36 @@
     <h2>Your next job starts here</h2>
 
    <div class="filters">
-  <select id="dateFilter">
+  <select id="roleFilter" aria-label="Filter by role">
+    <option value="">All roles</option>
+  </select>
+  <select id="countyFilter" aria-label="Filter by county">
+    <option value="">All counties</option>
+  </select>
+  <select id="typeFilter" aria-label="Filter by job type">
+    <option value="">All job types</option>
+  </select>
+  <select id="dateFilter" aria-label="Filter by date posted">
     <option value="">Date Posted</option>
     <option value="1">Last 24 hours</option>
     <option value="3">Last 3 days</option>
     <option value="7">Last 7 days</option>
     <option value="14">Last 14 days</option>
   </select>
+  <select id="sortSelect" aria-label="Sort jobs">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="title">Title A–Z</option>
+  </select>
+  <button type="button" class="btn-clear" id="clearFilters">Clear all filters</button>
 </div>
-    
+
 <input type="text" id="search" placeholder="Search job title, city, keywords or company.." />
 
+<p id="resultsCount" aria-live="polite"></p>
 <div id="results"></div>
+<div id="pagination" aria-label="Job pages"></div>
+<p style="font-size:13px; color:#555;">Listings updated every other day. Click Apply Now to apply on the employer's site. <a href="/jobs">Browse all jobs</a></p>
 
 <script src="js/app.js"></script>
     <br>
