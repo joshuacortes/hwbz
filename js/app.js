@@ -58,6 +58,12 @@ function displayJobs(jobs) {
       .replace(/\\n/g, "<br>")
       .replace(/\n/g, "<br>");
 
+    const isExternal = (job.apply_url || "").startsWith("http");
+    const applyTarget = isExternal ? ' target="_blank" rel="noopener"' : "";
+    const sourceHtml = job.source === "Adzuna"
+      ? `<p><small>Listing via <a href="https://www.adzuna.com" target="_blank" rel="noopener">Adzuna</a></small></p>`
+      : "";
+
     results.innerHTML += `
       <div class="accordion">
         <button class="accordion-header">
@@ -70,11 +76,12 @@ function displayJobs(jobs) {
           <p>${descriptionHtml}</p>
 
           <div class="job-actions">
-            <a href="${job.apply_url}" class="apply-button">Apply Now</a>
+            <a href="${job.apply_url}" class="apply-button"${applyTarget}>Apply Now</a>
             ${job.view_all_url ? `<a href="${job.view_all_url}" class="view-all-button">View All Jobs</a>` : ""}
           </div>
 
           <p><em>Posted: ${formatDate(job.posted)}</em></p>
+          ${sourceHtml}
         </div>
       </div>
     `;
