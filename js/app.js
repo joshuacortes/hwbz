@@ -153,7 +153,11 @@ function applyFilters(jobs, state) {
   return filtered;
 }
 
-function jobCardHtml(job) {
+const DESKTOP_SPLIT = window.matchMedia("(min-width: 1024px)");
+let currentPageJobs = [];
+let selectedIndex = 0;
+
+function jobCardHtml(job, index) {
   const descriptionHtml = (job.description || "")
     .replace(/\\n/g, "<br>")
     .replace(/\n/g, "<br>");
@@ -164,8 +168,8 @@ function jobCardHtml(job) {
     : (job.source ? `<p><small>Listing via ${escapeHtml(job.source)}</small></p>` : "");
 
   return `
-    <div class="accordion">
-      <button class="accordion-header" type="button">
+    <div class="accordion" data-index="${index}">
+      <button class="accordion-header" type="button" data-index="${index}">
         <div><strong>${escapeHtml(job.title)}</strong> — ${escapeHtml(job.company)}</div>
         <div style="font-size:14px; color:#555;">${escapeHtml(job.location)}${job.type ? ` · ${escapeHtml(job.type)}` : ''}</div>
       </button>
@@ -179,6 +183,50 @@ function jobCardHtml(job) {
         ${sourceHtml}
       </div>
     </div>`;
+}
+
+// Right-hand detail pane (desktop split view)
+function jobDetailHtml(job) {
+  const descriptionHtml = (job.description || "")
+    .replace(/\\n/g, "<br>")
+    .replace(/\n/g, "<br>");
+  const isExternal = (job.apply_url || "").startsWith("http");
+  const applyTarget = isExternal ? ' target="_blank" rel="noopener"' : "";
+  const chips = [job.location, job.type, job.posted ? `Posted ${formatDate(job.posted)}` : ""]
+    .filter(Boolean)
+    .map(c => `<span class="detail-chip">${escapeHtml(c)}</span>`)
+    .join("");
+  const sourceHtml = job.source === "Adzuna"
+    ? `<p><small>Listing via <a href="https://www.adzuna.com" target="_blank" rel="noopener">Adzuna</a></small></p>`
+    : (job.source ? `<p><small>Listing via ${escapeHtml(job.source)}</small></p>` : "");
+
+  return `
+    <h2>${escapeHtml(job.title)}</h2>
+    <div class="detail-company">${escapeHtml(job.company)}</div>
+    <div class="detail-meta">${chips}</div>
+    <div class="detail-actions">
+      <a href="${escapeHtml(job.apply_url)}" class="apply-button"${applyTarget}>Apply Now</a>
+      ${job.view_all_url ? `<a href="${escapeHtml(job.view_all_url)}" class="view-all-button">View All Jobs</a>` : ""}
+    </div>
+    <p>${descriptionHtml}</p>
+    <div class="detail-actions">
+      <a href="${escapeHtml(job.apply_url)}" class="apply-button"${applyTarget}>Apply Now</a>
+    </div>
+    ${sourceHtml}`;
+}
+
+function selectJob(index) {
+  const job = currentPageJobs[index];
+  if (!job) return;
+  selectedIndex = index;
+  document.querySelectorAll(".jobs-list .accordion").forEach(card => {
+    card.classList.toggle("selected", parseInt(card.dataset.index, 10) === index);
+  });
+  const detail = document.getElementById("jobDetail");
+  if (detail) {
+    detail.innerHTML = jobDetailHtml(job);
+    detail.scrollTop = 0;
+  }
 }
 
 function pageList(totalPages, current) {
@@ -231,12 +279,24 @@ function render(jobs, state, onPage) {
     return;
   }
 
-  results.innerHTML = pageJobs.map(jobCardHtml).join("");
+  currentPageJobs = pageJobs;
+  results.innerHTML = `<div class="jobs-split">
+      <div class="jobs-list">${pageJobs.map(jobCardHtml).join("")}</div>
+      <div class="job-detail" id="jobDetail" aria-live="polite"></div>
+    </div>`;
   results.querySelectorAll(".accordion-header").forEach(header => {
     header.addEventListener("click", () => {
-      header.nextElementSibling.classList.toggle("open");
+      if (DESKTOP_SPLIT.matches) {
+        // Desktop: description opens in the right-hand pane
+        selectJob(parseInt(header.dataset.index, 10));
+      } else {
+        // Mobile: tap to expand/collapse inline, as before
+        header.nextElementSibling.classList.toggle("open");
+      }
     });
   });
+  // Pre-select the first job so the detail pane is never empty on desktop
+  selectJob(0);
   renderPagination(totalPages, page, onPage);
 }
 

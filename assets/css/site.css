@@ -423,3 +423,61 @@ footer.site-footer {
     align-items: flex-start;
   }
 }
+
+/* ---- Split job browser: list left (40%), detail right (60%) ----
+   Desktop only. On mobile the detail pane is hidden and job cards
+   keep the tap-to-expand accordion behavior. */
+.job-detail { display: none; }
+
+@media (min-width: 1024px) {
+  .main-container { width: min(1240px, 94%) !important; }
+
+  .jobs-split {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    gap: 20px;
+    align-items: start;
+    text-align: left;
+  }
+
+  .jobs-list {
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+  }
+  .jobs-list .accordion { margin-bottom: 10px; }
+  .jobs-list .accordion-body { display: none !important; }
+  .jobs-list .accordion.selected {
+    border-color: #0077ff;
+    box-shadow: 0 0 0 1px #0077ff;
+  }
+  .jobs-list .accordion.selected .accordion-header { background: #e3f0fb; }
+
+  .job-detail {
+    display: block;
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    padding: 24px 28px;
+    line-height: 1.65;
+    scrollbar-width: thin;
+  }
+  .job-detail h2 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; }
+  .job-detail .detail-company {
+    font-size: 18px; font-weight: bold; color: #0a5d8f; margin-bottom: 6px;
+  }
+  .job-detail .detail-meta {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px;
+  }
+  .job-detail .detail-chip {
+    background: #f1f1f1; border: 1px solid #ddd;
+    border-radius: 999px; padding: 4px 12px; font-size: 14px;
+  }
+  .job-detail .apply-button { font-size: 17px; padding: 12px 26px; }
+  .job-detail .detail-actions { margin: 6px 0 18px; }
+}
