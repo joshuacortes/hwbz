@@ -13,7 +13,7 @@
   {
     "apply_url": "https://careers-mycmh.icims.com/jobs/12508/clinic-receptionist---float-pool/job",
     "company": "Community Memorial Healthcare",
-    "description": "Under direct supervision, the Clinic Receptionist performs clerical support duties to ensure smooth and efficient clinic operations, greeting patients, completing registration forms, verifying insurance eligibility and directing clinic telephone calls. This full-time float pool role covers Community Memorial Healthcare centers across Ventura County, 8:00 am–5:00 pm.",
+    "description": "Under direct supervision, the Clinic Receptionist performs clerical support duties to ensure smooth and efficient clinic operations, greeting patients, completing registration forms, verifying insurance eligibility and directing clinic telephone calls. This full-time float pool role covers Community Memorial Healthcare centers across Ventura County, 8:00 am\u20135:00 pm.",
     "location": "Ventura, Ventura County, CA",
     "posted": "2026-12-08",
     "source": "Community Memorial Healthcare",
@@ -24,7 +24,7 @@
   {
     "apply_url": "https://careers-mycmh.icims.com/jobs/12406/nurse-tech-i%2c-oncology/job?in_iframe=1",
     "company": "Community Memorial Healthcare",
-    "description": "Provides safe, efficient and therapeutic patient care services under the direction of licensed nurses and medical staff on the oncology unit at Community Memorial Hospital in Ventura. The role pays $24.50–$28.60 per hour.",
+    "description": "Provides safe, efficient and therapeutic patient care services under the direction of licensed nurses and medical staff on the oncology unit at Community Memorial Hospital in Ventura. The role pays $24.50\u2013$28.60 per hour.",
     "location": "Ventura, Ventura County, CA",
     "posted": "2026-12-08",
     "source": "Community Memorial Healthcare",
@@ -35,7 +35,7 @@
   {
     "apply_url": "https://careers-mycmh.icims.com/jobs/12367/perioperative-care-tech/job?in_iframe=1",
     "company": "Community Memorial Healthcare",
-    "description": "The Perioperative Care Technician assists physicians and registered nurses within Surgical Services to facilitate a smooth transition between surgical procedures and help nursing staff maintain a clean environment. Training is 4–5 weeks on 8-hour shifts.",
+    "description": "The Perioperative Care Technician assists physicians and registered nurses within Surgical Services to facilitate a smooth transition between surgical procedures and help nursing staff maintain a clean environment. Training is 4\u20135 weeks on 8-hour shifts.",
     "location": "Ventura, Ventura County, CA",
     "posted": "2026-12-08",
     "source": "Community Memorial Healthcare",
@@ -55,15 +55,15 @@
     "view_all_url": "/jobs"
   },
   {
-    "title": "CNA Sub Acute",
-    "company": "St. John's Hospital Camarillo",
-    "location": "Camarillo, Ventura County, CA",
-    "type": "Full-time",
-    "description": "Certified Nurse Assistant in Sub-Acute Care at St. John's Hospital Camarillo. Provides patient care, ADL assistance, mobility and restorative care under RN direction. $25.00 - $29.50/hour. Requires CA CNA and BLS, plus 6 months recent long-term care experience.",
-    "posted": "2026-12-02",
     "apply_url": "https://www.commonspirit.careers/en/job/camarillo/cna-sub-acute/35300/101270773024",
-    "view_all_url": "/jobs",
-    "source": "Dignity Health - St. John's Hospital Camarillo"
+    "company": "St. John's Hospital Camarillo",
+    "description": "Certified Nurse Assistant in Sub-Acute Care at St. John's Hospital Camarillo. Provides patient care, ADL assistance, mobility and restorative care under RN direction. $25.00 - $29.50/hour. Requires CA CNA and BLS, plus 6 months recent long-term care experience.",
+    "location": "Camarillo, Ventura County, CA",
+    "posted": "2026-12-02",
+    "source": "Dignity Health - St. John's Hospital Camarillo",
+    "title": "CNA Sub Acute",
+    "type": "Full-time",
+    "view_all_url": "/jobs"
   },
   {
     "apply_url": "https://csh-ss.runmytests.com/job/camarillo/lvn-ii-sub-acute/35300/103782055440",
@@ -138,7 +138,7 @@
     "location": "Camarillo, Ventura County, CA",
     "posted": "2026-01-28",
     "source": "Home Instead",
-    "title": "Caregiver – Camarillo | $19/hr + $500 Sign-On Bonus",
+    "title": "Caregiver \u2013 Camarillo | $19/hr + $500 Sign-On Bonus",
     "type": "Full-time",
     "view_all_url": "/jobs"
   },
@@ -149,7 +149,7 @@
     "location": "Simi Valley, Ventura County, CA",
     "posted": "2026-01-28",
     "source": "Home Instead",
-    "title": "Caregiver – Simi Valley & Moorpark | $19/hr + $500 Sign-On Bonus",
+    "title": "Caregiver \u2013 Simi Valley & Moorpark | $19/hr + $500 Sign-On Bonus",
     "type": "Full-time",
     "view_all_url": "/jobs"
   }
